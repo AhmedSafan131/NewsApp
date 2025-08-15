@@ -23,12 +23,12 @@ class SourceResponse {
 
 class Source {
   String? id;
-  String name;
-  String description;
-  String url;
-  String category;
-  String language;
-  String country;
+  String? name;
+  String? description;
+  String? url;
+  String? category;
+  String? language;
+  String? country;
 
   Source({
     this.id,

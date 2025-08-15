@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:news_app/api/api_manger.dart';
 import 'package:news_app/model/NewsResponse.dart';
 import 'package:news_app/model/source_response.dart';
+import 'package:news_app/ui/home/category_details/news/news_item.dart';
 import 'package:news_app/utils/app_colors.dart';
 
 class NewsWiget extends StatelessWidget {
@@ -67,9 +68,7 @@ class NewsWiget extends StatelessWidget {
               ),
               const SizedBox(height: 10),
               ElevatedButton(
-                onPressed: () {
-                  // إعادة المحاولة يدوياً
-                },
+                onPressed: () {},
                 child: Text(
                   'Try Again',
                   style: Theme.of(context).textTheme.labelMedium,
@@ -78,19 +77,29 @@ class NewsWiget extends StatelessWidget {
             ],
           );
         }
-
-        // ✅ عرض الأخبار
-        return ListView.builder(
-          itemCount: news.articles!.length,
+        var newsList = snapshot.data?.articles ?? [];
+        return ListView.separated(
           itemBuilder: (context, index) {
-            final article = news.articles![index];
-            return ListTile(
-              title: Text(article.title ?? 'No Title'),
-              subtitle: Text(article.description ?? 'No Description'),
-            );
+            return NewsItem(news: newsList[index]);
           },
+          separatorBuilder: (context, index) {
+            return SizedBox(height: MediaQuery.of(context).size.height * 0.02);
+          },
+          itemCount: newsList.length,
         );
       },
     );
+
+    // ✅ عرض الأخبار
+    // return ListView.builder(
+    //   itemCount: news.articles!.length,
+    //   itemBuilder: (context, index) {
+    //     final article = news.articles![index];
+    //     return ListTile(
+    //       title: Text(article.title ?? 'No Title'),
+    //       subtitle: Text(article.description ?? 'No Description'),
+    //     );
+    //   },
+    // );
   }
 }
