@@ -1,123 +1,156 @@
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:news_app/model/NewsResponse.dart';
 import 'package:news_app/utils/app_colors.dart';
-import 'package:timeago/timeago.dart' as timeago;
+import 'package:news_app/utils/app_theme_provider.dart';
+import 'package:news_app/ui/article/article_detail_screen.dart';
 
 class NewsItem extends StatelessWidget {
-  News news;
-  NewsItem({super.key, required this.news});
+  final News news;
+
+  const NewsItem({super.key, required this.news});
 
   @override
   Widget build(BuildContext context) {
-    var height = MediaQuery.of(context).size.height;
-    var width = MediaQuery.of(context).size.width;
-
-    return Container(
-      margin: EdgeInsets.symmetric(horizontal: width * 0.01),
-      padding: EdgeInsets.symmetric(
-        horizontal: width * 0.01,
-        vertical: height * 0.02,
-      ),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: Theme.of(context).brightness == Brightness.light
-              ? Colors.black
-              : Theme.of(context).indicatorColor, // or any color for dark mode
-          width: 1,
-        ),
-      ),
-      child: Column(
-        // crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          ClipRRect(
-            borderRadius: BorderRadius.circular(8),
-            child: CachedNetworkImage(
-              imageUrl: news.urlToImage ?? '',
-              placeholder: (context, url) => Center(
-                child: CircularProgressIndicator(color: AppColors.greyColor),
+    return Consumer<AppThemeProvider>(
+      builder: (context, themeProvider, child) {
+        return GestureDetector(
+          onTap: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => ArticleDetailScreen(article: news),
               ),
-              errorWidget: (context, url, error) => Icon(Icons.error),
+            );
+          },
+          child: Container(
+            margin: const EdgeInsets.all(8.0),
+            padding: const EdgeInsets.all(12.0),
+            decoration: BoxDecoration(
+              color: AppColors.getCardColor(themeProvider.isDarkMode),
+              borderRadius: BorderRadius.circular(12.0),
+              boxShadow: [
+                BoxShadow(
+                  color: AppColors.greyColor.withOpacity(0.1),
+                  blurRadius: 8.0,
+                  offset: const Offset(0, 2),
+                ),
+              ],
             ),
-          ),
-          SizedBox(height: height * 0.01),
-          Text(
-            news.description ?? '',
-            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-              color: Theme.of(context).brightness == Brightness.light
-                  ? Colors.black
-                  : Theme.of(context).textTheme.bodyMedium?.color,
-            ),
-            maxLines: 3,
-            overflow: TextOverflow.ellipsis,
-          ),
-          SizedBox(height: height * 0.01),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Flexible(
-                child: Text(
-                  'By : ${getFirstTwoWords(news.author ?? '')}',
-                  style: TextStyle(color: AppColors.greyColor),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // News Image
+                if (news.urlToImage != null && news.urlToImage!.isNotEmpty)
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(8.0),
+                    child: CachedNetworkImage(
+                      imageUrl: news.urlToImage!,
+                      height: 200,
+                      width: double.infinity,
+                      fit: BoxFit.cover,
+                      placeholder: (context, url) => Container(
+                        height: 200,
+                        width: double.infinity,
+                        color: AppColors.greyColor.withOpacity(0.3),
+                        child: Center(
+                          child: CircularProgressIndicator(
+                            color: AppColors.getTextColor(
+                              themeProvider.isDarkMode,
+                            ),
+                          ),
+                        ),
+                      ),
+                      errorWidget: (context, url, error) => Container(
+                        height: 200,
+                        width: double.infinity,
+                        color: AppColors.greyColor.withOpacity(0.3),
+                        child: const Icon(
+                          Icons.image_not_supported,
+                          size: 50,
+                          color: AppColors.greyColor,
+                        ),
+                      ),
+                    ),
+                  ),
+
+                const SizedBox(height: 12),
+
+                // News Title
+                Text(
+                  news.title ?? 'No Title',
+                  style: TextStyle(
+                    color: AppColors.getTextColor(themeProvider.isDarkMode),
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                  ),
+                  maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                 ),
-              ),
-              SizedBox(height: height * 0.03),
-              Text(
-                timeago.format(
-                  DateTime.parse(news.publishedAt ?? '').toLocal(),
-                  locale: 'en',
+
+                const SizedBox(height: 8),
+
+                // News Description
+                if (news.description != null && news.description!.isNotEmpty)
+                  Text(
+                    news.description!,
+                    style: TextStyle(
+                      color: AppColors.getTextColor(themeProvider.isDarkMode),
+                      fontSize: 14,
+                      fontWeight: FontWeight.w500,
+                    ),
+                    maxLines: 3,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+
+                const SizedBox(height: 12),
+
+                // News Meta Information
+                Row(
+                  children: [
+                    // Source Name
+                    if (news.source?.name != null)
+                      Expanded(
+                        child: Text(
+                          news.source!.name!,
+                          style: TextStyle(
+                            color: AppColors.greyColor,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w500,
+                          ),
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+
+                    const SizedBox(width: 8),
+
+                    // Published Date
+                    if (news.publishedAt != null)
+                      Text(
+                        _formatDate(news.publishedAt!),
+                        style: TextStyle(
+                          color: AppColors.greyColor,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                  ],
                 ),
-                style: TextStyle(color: AppColors.greyColor),
-              ),
-            ],
+              ],
+            ),
           ),
-        ],
-      ),
+        );
+      },
     );
   }
 
-  String getFirstTwoWords(String? text) {
-    if (text == null || text.trim().isEmpty) return '';
-    final words = text.trim().split(' ');
-    if (words.length <= 2) return text;
-    return '${words[0]} ${words[1]}';
+  String _formatDate(String dateString) {
+    try {
+      final date = DateTime.parse(dateString);
+      return '${date.day}/${date.month}/${date.year}';
+    } catch (e) {
+      return dateString;
+    }
   }
 }
-// import 'package:cached_network_image/cached_network_image.dart';
-// import 'package:flutter/material.dart';
-// import 'package:news_app/model/NewsResponse.dart' show News;
-// import 'package:news_app/model/NewsResponse.dart';
-// import 'package:news_app/utils/app_colors.dart';
-
-// class NewsItem extends StatelessWidget {
-//   News news;
-//   NewsItem({super.key, required this.news});
-
-//   @override
-//   Widget build(BuildContext context) {
-//     var height = MediaQuery.of(context).size.height;
-//     var width = MediaQuery.of(context).size.width;
-//     return Container(
-//       decoration: BoxDecoration(
-//         borderRadius: BorderRadius.circular(16),
-//         border: Border.all(color: Theme.of(context).indicatorColor, width: 2),
-//       ),
-//       child: Column(
-//         children: [
-//           ClipRRect(
-//             borderRadius: BorderRadius.circular(8),
-//             child: CachedNetworkImage(
-//               imageUrl: news.urlToImage ?? '',
-//               placeholder: (context, url) => Center(
-//                 child: CircularProgressIndicator(color: AppColors.greyColor),
-//               ),
-//               errorWidget: (context, url, error) => Icon(Icons.error),
-//             ),
-//           ),
-//         ],
-//       ),
-//     );
-//   }
-// }

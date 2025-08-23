@@ -43,4 +43,28 @@ class ApiManger {
       return null;
     }
   }
+
+  // Search News API
+  static Future<NewsResponse?> searchNews(String query) async {
+    if (query.trim().isEmpty) {
+      print('Error: search query is empty');
+      return null;
+    }
+
+    Uri url = Uri.https(ApiConstants.baseUrl, EndPoints.newsApi, {
+      'apiKey': ApiConstants.apiKey,
+      'q': query.trim(),
+      'language': 'en',
+      'sortBy': 'publishedAt',
+    });
+
+    try {
+      var response = await http.get(url);
+      var json = jsonDecode(response.body);
+      return NewsResponse.fromJson(json);
+    } catch (e) {
+      print('Error in searchNews: $e');
+      return null;
+    }
+  }
 }

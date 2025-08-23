@@ -32,12 +32,12 @@ class Source {
 
   Source({
     this.id,
-    required this.name,
-    required this.description,
-    required this.url,
-    required this.category,
-    required this.language,
-    required this.country,
+    this.name,
+    this.description,
+    this.url,
+    this.category,
+    this.language,
+    this.country,
   });
 
   factory Source.fromJson(Map<String, dynamic> json) {

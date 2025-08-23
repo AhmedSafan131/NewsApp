@@ -37,8 +37,14 @@ dependencies:
   google_fonts: ^6.1.0
   flutter_native_splash: ^2.4.6
   http: ^1.4.0
+  shared_preferences: ^2.2.2
+  provider: ^6.1.1
+  flutter_localizations:
+    sdk: flutter
   cached_network_image: ^3.4.1
   timeago: ^3.7.1
+  url_launcher: ^6.2.4
+  share_plus: ^7.2.2
 
 dev_dependencies:
   flutter_test:

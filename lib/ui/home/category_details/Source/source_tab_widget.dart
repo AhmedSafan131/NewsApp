@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:news_app/api/api_manger.dart';
+import 'package:news_app/model/NewsResponse.dart';
 import 'package:news_app/model/source_response.dart';
 import 'package:news_app/ui/home/category_details/Source/source_name.dart';
 import 'package:news_app/ui/home/category_details/news/news_widget.dart';
@@ -39,7 +41,69 @@ class _SourceTabWidgetState extends State<SourceTabWidget> {
               );
             }).toList(),
           ),
-          Expanded(child: NewsWiget(source: widget.sourcesList[selectedIndex])),
+          Expanded(
+            child: FutureBuilder<NewsResponse?>(
+              future: ApiManger.getNewsBySourceId(
+                widget.sourcesList[selectedIndex].id,
+              ),
+              builder: (context, snapshot) {
+                if (snapshot.connectionState == ConnectionState.waiting) {
+                  return const Center(
+                    child: CircularProgressIndicator(
+                      color: AppColors.greyColor,
+                    ),
+                  );
+                }
+
+                if (snapshot.hasError) {
+                  return Center(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Text(
+                          'Something went wrong.',
+                          style: Theme.of(context).textTheme.labelMedium,
+                        ),
+                        ElevatedButton(
+                          onPressed: () {
+                            setState(() {});
+                          },
+                          child: const Text('Try Again'),
+                        ),
+                      ],
+                    ),
+                  );
+                }
+
+                if (snapshot.data?.status != 'ok') {
+                  return Center(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Text(
+                          'No news available.',
+                          style: Theme.of(context).textTheme.labelMedium,
+                        ),
+                        ElevatedButton(
+                          onPressed: () {
+                            setState(() {});
+                          },
+                          child: const Text('Try Again'),
+                        ),
+                      ],
+                    ),
+                  );
+                }
+
+                final newsList = snapshot.data?.articles ?? [];
+                if (newsList.isEmpty) {
+                  return const Center(child: Text('No news articles found.'));
+                }
+
+                return NewsWidget(newsList: newsList);
+              },
+            ),
+          ),
         ],
       ),
     );
